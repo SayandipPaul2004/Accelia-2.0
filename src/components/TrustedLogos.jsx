@@ -1,15 +1,16 @@
 // components/TrustedLogos.jsx
 export default function TrustedLogos() {
   const logos = [
-    { name: "Sanofi", src: "/logos/corporate-logo.jpg" },
-    { name: "Mankind", src: "/logos/mankind.png" },
-    { name: "Emcure", src: "/logos/emcure.png" },
+    { name: "ARDENT", src: "/logos/ardent.jpg" },
+    { name: "ZYDUS", src: "/logos/Zydus_Logo.jpg" },
+    { name: "MICRO LABS", src: "/logos/micro.jpg" },
     { name: "Sun Pharma", src: "/logos/Sun-pharma.webp" },
-    { name: "IGC Pharma", src: "/logos/igc-pharma.png" },
-    { name: "Cipla", src: "/logos/cipla.jpg" },
+    { name: "SHILPA PHARMA", src: "/logos/shilpa.jpg" },
+    { name: "VIVOTECH", src: "/logos/vivotech.jpg" },
+    { name: "MSN LAB", src: "/logos/msn.png" },
+    { name: "Biological E. Limited", src: "/logos/Biological_E_logo.jpg" },
   ];
 
-  // duplicate the array so the loop feels seamless (no gap/jump when it restarts)
   const loopLogos = [...logos, ...logos];
 
   return (

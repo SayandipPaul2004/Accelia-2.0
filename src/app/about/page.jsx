@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, forwardRef } from "react";
+import { useEffect, useRef, useState, forwardRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Navbar from "@/components/Navbar";
@@ -311,23 +311,75 @@ function MissionVisionRow({
 
 const TEAM_MEMBERS = [
   {
+    name: "Anuradha Dutta",
+    role: " Director",
+    image: "/assets/md.jpeg",
+  },
+  {
+    name: "Suman Dutta",
+    role: "Chief Executive Officer",
+    image: "/assets/eo.jpeg",
+  },
+  {
+    name: "Deblina Choudhury",
+    role: "Managing Partner",
+    image: "/assets/mp.jpeg",
+  },
+  {
     name: "Sayandip Paul",
-    role: "Managing Director",
-    tag: "Oncology Research",
-    image: "/assets/derma.jpg",
+    role: "Chief Technology Officer",
+    image: "/assets/cto.jpeg",
   },
 ];
 
 function TeamSection() {
   const introRef = useRef(null);
+  const trackRef = useRef(null);
   const cardRefs = useRef([]);
   cardRefs.current = [];
+
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(true);
 
   const addCardRef = (el) => {
     if (el && !cardRefs.current.includes(el)) {
       cardRefs.current.push(el);
     }
   };
+
+  /* Enable / disable arrows depending on scroll position */
+  const updateArrows = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    setCanPrev(el.scrollLeft > 4);
+    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  /* Slide exactly one card per click */
+  const scrollByCard = (direction) => {
+    const el = trackRef.current;
+    const firstCard = cardRefs.current[0];
+    if (!el || !firstCard) return;
+
+    const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+    const step = firstCard.offsetWidth + gap;
+
+    el.scrollBy({ left: direction * step, behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+
+    updateArrows();
+    el.addEventListener("scroll", updateArrows, { passive: true });
+    window.addEventListener("resize", updateArrows);
+
+    return () => {
+      el.removeEventListener("scroll", updateArrows);
+      window.removeEventListener("resize", updateArrows);
+    };
+  }, []);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -376,10 +428,69 @@ function TeamSection() {
         <span className="mt-4 block h-1 w-16 rounded-full bg-teal-500" />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
-        {TEAM_MEMBERS.map((member) => (
-          <TeamCard key={member.name} member={member} ref={addCardRef} />
-        ))}
+      {/* Carousel: cards always in ONE line, arrows on left & right */}
+      <div className="relative">
+        {/* Left arrow */}
+        <button
+          type="button"
+          onClick={() => scrollByCard(-1)}
+          disabled={!canPrev}
+          aria-label="Previous team member"
+          className={`absolute left-2 md:-left-5 top-1/2 -translate-y-1/2 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white text-primary shadow-card border border-gray-100 transition-all duration-300 hover:bg-teal-500 hover:text-white hover:border-teal-500 ${
+            canPrev ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+        >
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            className="h-5 w-5"
+            aria-hidden="true"
+          >
+            <path
+              d="M16 10H4m0 0l5-5m-5 5l5 5"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
+        {/* Right arrow */}
+        <button
+          type="button"
+          onClick={() => scrollByCard(1)}
+          disabled={!canNext}
+          aria-label="Next team member"
+          className={`absolute right-2 md:-right-5 top-1/2 -translate-y-1/2 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white text-primary shadow-card border border-gray-100 transition-all duration-300 hover:bg-teal-500 hover:text-white hover:border-teal-500 ${
+            canNext ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+        >
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            className="h-5 w-5"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 10h12m0 0l-5-5m5 5l-5 5"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
+        
+        <div
+          ref={trackRef}
+          className="flex flex-nowrap gap-6 lg:gap-8 overflow-x-auto snap-x snap-mandatory py-4 -my-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {TEAM_MEMBERS.map((member) => (
+            <TeamCard key={member.name} member={member} ref={addCardRef} />
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -389,7 +500,7 @@ const TeamCard = forwardRef(function TeamCard({ member }, ref) {
   return (
     <div
       ref={ref}
-      className="group opacity-0 rounded-2xl border border-gray-100 bg-white shadow-card hover:shadow-card-hover transition-shadow duration-300 overflow-hidden"
+      className="group opacity-0 snap-start flex-none w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4rem)/3)] rounded-2xl border border-gray-100 bg-white shadow-card hover:shadow-card-hover transition-shadow duration-300 overflow-hidden"
     >
       <div className="aspect-square overflow-hidden bg-navy-100">
         <img
@@ -406,9 +517,6 @@ const TeamCard = forwardRef(function TeamCard({ member }, ref) {
         <p className="mt-1 text-teal-600 font-semibold text-sm sm:text-base">
           {member.role}
         </p>
-        <span className="mt-4 inline-block rounded-full bg-gray-100 text-primary text-xs sm:text-sm font-medium px-4 py-1.5">
-          {member.tag}
-        </span>
       </div>
     </div>
   );
