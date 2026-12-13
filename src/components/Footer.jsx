@@ -42,9 +42,9 @@ const fadeUp = {
 export default function Footer() {
   return (
     <footer className="relative bg-gradient-to-br from-[#232C6E] via-[#2C3A8C] to-[#3A4AA8] overflow-hidden">
-      {/* organic blob shapes */}
-      <div className="absolute right-0 top-0 w-[600px] h-[600px] -z-0 opacity-90">
-        <svg viewBox="0 0 400 400" className="w-full h-full">
+      {/* organic blob shapes (smaller on mobile so they don't swamp the text) */}
+      <div className="pointer-events-none absolute -right-24 -top-16 h-[320px] w-[320px] opacity-60 sm:right-0 sm:top-0 sm:h-[450px] sm:w-[450px] sm:opacity-90 lg:h-[600px] lg:w-[600px]">
+        <svg viewBox="0 0 400 400" className="h-full w-full">
           <path
             d="M300,60 C370,110 380,220 320,290 C260,360 140,370 80,300 C20,230 30,120 100,70 C170,20 250,10 300,60 Z"
             fill="#4FD8EA"
@@ -52,8 +52,8 @@ export default function Footer() {
           />
         </svg>
       </div>
-      <div className="absolute right-[-60px] top-[120px] w-[420px] h-[420px] -z-0">
-        <svg viewBox="0 0 400 400" className="w-full h-full">
+      <div className="pointer-events-none absolute -right-20 top-[80px] h-[240px] w-[240px] sm:right-[-60px] sm:top-[100px] sm:h-[320px] sm:w-[320px] lg:top-[120px] lg:h-[420px] lg:w-[420px]">
+        <svg viewBox="0 0 400 400" className="h-full w-full">
           <path
             d="M300,70 C360,130 370,230 310,300 C250,370 130,370 70,300 C10,230 20,120 90,70 C160,20 240,10 300,70 Z"
             fill="#0E9FBE"
@@ -62,27 +62,28 @@ export default function Footer() {
         </svg>
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-6 md:px-10 pt-20 pb-10">
-        {/* main columns */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 md:gap-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-5 pt-14 pb-8 sm:px-8 sm:pt-16 md:px-10 md:pt-20 md:pb-10">
+        {/* main columns: 2 cols on mobile/tablet, 4 on desktop */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4 lg:gap-8">
           {columns.map((col, ci) => (
             <motion.div
               key={col.title}
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
+              viewport={{ once: true, amount: 0.2 }}
               custom={ci}
               variants={fadeUp}
+              className="min-w-0"
             >
-              <h3 className="text-white text-lg font-semibold mb-5">
+              <h3 className="mb-4 text-base font-semibold text-white sm:mb-5 sm:text-lg">
                 {col.title}
               </h3>
-              <ul className="space-y-3.5">
+              <ul className="space-y-3 sm:space-y-3.5">
                 {col.links.map((link) => (
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-white/70 hover:text-teal-300 text-[15px] transition-colors"
+                      className="text-sm text-white/70 transition-colors hover:text-teal-300 sm:text-[15px]"
                     >
                       {link.label}
                     </Link>
@@ -92,19 +93,22 @@ export default function Footer() {
             </motion.div>
           ))}
 
-          {/* contact column */}
+          {/* contact column: full width below desktop so the email never gets cut off */}
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: true, amount: 0.2 }}
             custom={3}
             variants={fadeUp}
+            className="col-span-2 min-w-0 lg:col-span-1"
           >
-            <h3 className="text-white text-lg font-semibold mb-5">Contact</h3>
+            <h3 className="mb-4 text-base font-semibold text-white sm:mb-5 sm:text-lg">
+              Contact
+            </h3>
             <ul className="space-y-4">
-              <li className="flex items-start gap-3">
+              <li className="flex min-w-0 items-start gap-3">
                 <svg
-                  className="w-5 h-5 mt-0.5 text-teal-300 shrink-0"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-teal-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -117,15 +121,15 @@ export default function Footer() {
                   />
                 </svg>
                 <a
-                  href="acceliaclinicalsolution@gmail.com"
-                  className="text-white/80 hover:text-teal-300 text-[15px] transition-colors"
+                  href="mailto:acceliaclinicalsolution@gmail.com"
+                  className="min-w-0 text-sm text-white/80 transition-colors hover:text-teal-300 sm:text-[15px] [overflow-wrap:anywhere]"
                 >
                   acceliaclinicalsolution@gmail.com
                 </a>
               </li>
               <li className="flex items-start gap-3">
                 <svg
-                  className="w-5 h-5 mt-0.5 text-teal-300 shrink-0"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-teal-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -142,7 +146,7 @@ export default function Footer() {
                     d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                   />
                 </svg>
-                <span className="text-white/80 text-[15px] leading-relaxed">
+                <span className="text-sm leading-relaxed text-white/80 sm:text-[15px]">
                   Kolkata
                   <br />
                   West Bengal
@@ -150,7 +154,7 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-3">
                 <svg
-                  className="w-5 h-5 mt-0.5 text-teal-300 shrink-0"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-teal-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -163,8 +167,8 @@ export default function Footer() {
                   />
                 </svg>
                 <a
-                  href="+91 8282986162"
-                  className="text-white/80 hover:text-teal-300 text-[15px] transition-colors"
+                  href="tel:+918282986162"
+                  className="text-sm text-white/80 transition-colors hover:text-teal-300 sm:text-[15px]"
                 >
                   +91 8282986162
                 </a>
@@ -174,15 +178,15 @@ export default function Footer() {
         </div>
 
         {/* divider */}
-        <div className="h-px bg-white/15 my-12" />
+        <div className="my-10 h-px bg-white/15 sm:my-12" />
 
-        {/* bottom bar */}
+        {/* bottom bar: stacked on mobile/tablet, one row on large screens */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5 }}
-          className="flex flex-col md:flex-row items-center justify-between gap-6"
+          className="flex flex-col items-center gap-6 lg:flex-row lg:justify-between"
         >
           {/* logo */}
           <Link href="/" className="shrink-0">
@@ -191,45 +195,45 @@ export default function Footer() {
               alt="Accelia"
               width={180}
               height={45}
-              className="h-10 w-auto object-contain"
+              className="h-9 w-auto object-contain sm:h-10"
             />
           </Link>
 
           {/* legal links */}
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-white/70">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-center text-[13px] text-white/70 sm:gap-x-6 sm:text-sm">
             <Link
               href="/privacy"
-              className="hover:text-teal-300 transition-colors"
+              className="transition-colors hover:text-teal-300"
             >
               Privacy Policy
             </Link>
             <Link
               href="/terms"
-              className="hover:text-teal-300 transition-colors"
+              className="transition-colors hover:text-teal-300"
             >
               Terms of Use
             </Link>
             <a
-              href="tel:+18885958884"
-              className="hover:text-teal-300 transition-colors"
+              href="tel:+918282986162"
+              className="whitespace-nowrap transition-colors hover:text-teal-300"
             >
               Call Us : +91 8282986162
             </a>
             <Link
               href="/blog"
-              className="hover:text-teal-300 transition-colors"
+              className="transition-colors hover:text-teal-300"
             >
               Blog
             </Link>
           </div>
 
           {/* social + CTA */}
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-3 sm:gap-4">
             <a
               href="https://linkedin.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-9 h-9 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
               aria-label="LinkedIn"
             >
               <svg
@@ -245,7 +249,7 @@ export default function Footer() {
             <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
               <Link
                 href="/contact"
-                className="flex items-center gap-2 bg-white text-slate-900 font-semibold px-5 py-2.5 rounded-full text-sm hover:shadow-lg hover:shadow-white/10 transition-shadow"
+                className="flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition-shadow hover:shadow-lg hover:shadow-white/10"
               >
                 Let&apos;s Connect
                 <svg

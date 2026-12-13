@@ -8,17 +8,52 @@ import Navbar from "@/components/Navbar";
 import LocationsHero from "@/components/Locationshero";
 //import LocationMap from "@/components/LocationMap";
 import LocationCard from "@/components/LocationCard";
-import { locations } from "@/data/locations";
+import { fetchLocations } from "@/lib/api";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
 export default function LocationsPage() {
-  const [activeId, setActiveId] = useState(locations[0].id);
+  const [locations, setLocations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [activeId, setActiveId] = useState(null);
   const gridRef = useRef(null);
 
   useEffect(() => {
+    fetchLocations()
+      .then((data) => {
+        console.log("locations response:", data);
+
+        // Accept a plain array, or an array wrapped inside an object
+        const items = Array.isArray(data)
+          ? data
+          : Object.values(data).find(Array.isArray);
+
+        if (!items) {
+          throw new Error("No list found in the API response");
+        }
+
+        const list = items
+          .filter((item) => item.isActive !== false)
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+          .map((item) => ({ ...item, id: item._id }));
+
+        setLocations(list);
+        setActiveId(list[0]?.id ?? null);
+      })
+      .catch((err) => {
+        console.error(err);
+        setError("Couldn't load locations. Please refresh the page.");
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  // Animate only after the cards are on the page
+  useEffect(() => {
+    if (locations.length === 0) return;
+
     const ctx = gsap.context(() => {
       const cards = gridRef.current?.querySelectorAll("[data-card]") || [];
       gsap.fromTo(
@@ -39,7 +74,7 @@ export default function LocationsPage() {
       );
     }, gridRef);
     return () => ctx.revert();
-  }, []);
+  }, [locations]);
 
   return (
     <main className="min-h-screen bg-paper">
@@ -63,6 +98,20 @@ export default function LocationsPage() {
 
         {/* Centered, evenly-gapped card grid */}
         <div ref={gridRef} className="mt-12 grid sm:grid-cols-2 gap-6 md:gap-7">
+          {loading && (
+            <p className="col-span-full text-center text-ink-soft">
+              Loading locations...
+            </p>
+          )}
+          {error && (
+            <p className="col-span-full text-center text-red-500">{error}</p>
+          )}
+          {!loading && !error && locations.length === 0 && (
+            <p className="col-span-full text-center text-ink-soft">
+              No locations added yet.
+            </p>
+          )}
+
           {locations.map((loc) => (
             <div key={loc.id} data-card className="rounded-[1.75rem]">
               <LocationCard

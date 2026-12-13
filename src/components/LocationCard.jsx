@@ -32,7 +32,8 @@ import {
  * Props:
  *   location: {
  *     id, tag, city, country, address, phone, email, hours,
- *     mapUrl?  // optional external link for the corner arrow
+ *     imageUrl?, // optional photo shown at the top of the card
+ *     mapUrl?    // optional external link for the corner arrow
  *   }
  *   active:  boolean  // externally-controlled highlight (e.g. paired map)
  *   onHover: (id) => void
@@ -91,6 +92,13 @@ export default function LocationCard({ location, active = false, onHover }) {
 
   const CardTag = location.mapUrl ? "a" : "div";
 
+  // Full URLs and base64 data are used as they are; upload paths are loaded from the backend
+  const image = location.imageUrl || location.image;
+  const imageSrc =
+    image && !/^(https?:|data:)/.test(image)
+      ? `${process.env.NEXT_PUBLIC_API_BASE_URL}/${image.replace(/^\//, "")}`
+      : image;
+
   return (
     <div
       ref={cardRef}
@@ -104,7 +112,7 @@ export default function LocationCard({ location, active = false, onHover }) {
       {/* top accent bar, sweeps in on hover */}
       <span
         ref={barRef}
-        className="absolute top-0 left-0 h-1 w-full origin-left"
+        className="absolute top-0 left-0 z-10 h-1 w-full origin-left"
         style={{
           transform: "scaleX(0)",
           background: "linear-gradient(90deg, #1d4ed8, #38bdf8)",
@@ -120,13 +128,25 @@ export default function LocationCard({ location, active = false, onHover }) {
         }}
       />
 
+      {imageSrc && (
+        <img
+          src={imageSrc}
+          alt={location.city || "Office location"}
+          className="relative w-full h-44 object-cover rounded-2xl mb-5"
+        />
+      )}
+
       <div className="relative flex items-start justify-between gap-3">
-        <span
-          className="inline-flex items-center rounded-full text-[11px] font-semibold uppercase tracking-wide px-3 py-1"
-          style={{ backgroundColor: "#e8f2ff", color: "#1d4ed8" }}
-        >
-          {location.tag}
-        </span>
+        {location.tag ? (
+          <span
+            className="inline-flex items-center rounded-full text-[11px] font-semibold uppercase tracking-wide px-3 py-1"
+            style={{ backgroundColor: "#e8f2ff", color: "#1d4ed8" }}
+          >
+            {location.tag}
+          </span>
+        ) : (
+          <span />
+        )}
 
         <CardTag
           {...(location.mapUrl

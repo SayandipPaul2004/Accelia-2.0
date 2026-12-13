@@ -8,6 +8,8 @@ import Navbar from "@/components/Navbar";
 gsap.registerPlugin(ScrollTrigger);
 
 export default function AboutPage() {
+  // TEMPORARY: delete this line after testing
+
   return (
     <main className="min-h-screen bg-white">
       <Navbar />
@@ -21,8 +23,6 @@ export default function AboutPage() {
 /* ---------------------------------------------------------------- */
 /* Hero                                                              */
 /* ---------------------------------------------------------------- */
-/* Navbar is rendered above by AboutPage — this hero just provides the
-   background image/overlay it floats on top of. */
 
 function AboutHero({ backgroundImage }) {
   const headingRef = useRef(null);
@@ -55,7 +55,6 @@ function AboutHero({ backgroundImage }) {
       aria-label="About Accelia hero"
       className="relative overflow-hidden bg-navy-950 text-white"
     >
-      {/* Background image + overlay */}
       <div className="absolute inset-0">
         {backgroundImage && (
           <img
@@ -74,7 +73,6 @@ function AboutHero({ backgroundImage }) {
         />
       </div>
 
-      {/* ---------- Hero content ---------- */}
       <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-10 pt-24 pb-16 sm:pt-32 sm:pb-24 md:pt-40 md:pb-28 min-h-[420px] sm:min-h-[400px] md:min-h-[450px] flex flex-col justify-center">
         <h1
           ref={headingRef}
@@ -154,7 +152,6 @@ function MissionVision() {
           eyebrow="Purpose"
           heading="Our Mission"
           body="To become one of India’s leading and most trusted Site Management Organizations, enabling CROs and sponsors to conduct clinical trials with greater speed, quality, and confidence. Through strong investigator and hospital partnerships, patient-focused recruitment, and compliant site operations, we deliver reliable trial execution that helps bring innovative therapies to patients across India."
-          //points={MISSION_POINTS}To accelerate innovation in clinical trials by removing bottlenecks and aligning interests between sites and sponsors.
           image="/assets/m.jpg"
           imageAlt="Clinical research team collaborating"
           imagePosition="right"
@@ -163,7 +160,6 @@ function MissionVision() {
           eyebrow="Direction"
           heading="Our Vision"
           body="To be the preferred strategic site-management partner for CROs and sponsors across India—known for dependable delivery, ethical excellence, high-performing research sites, and meaningful contributions to faster access to new treatments"
-          //points={VISION_POINTS}
           image="/assets/vision.jpg"
           imageAlt="Team reviewing trial strategy"
           imagePosition="left"
@@ -234,7 +230,6 @@ function MissionVisionRow({
       ref={rowRef}
       className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center"
     >
-      {/* Text block */}
       <div
         ref={textRef}
         className={`opacity-0 ${isImageRight ? "md:order-1" : "md:order-2"}`}
@@ -280,14 +275,12 @@ function MissionVisionRow({
         )}
       </div>
 
-      {/* Image block */}
       <div
         ref={imageWrapRef}
         className={`relative opacity-0 ${
           isImageRight ? "md:order-2" : "md:order-1"
         }`}
       >
-        {/* Decorative accent behind the image card */}
         <div
           aria-hidden="true"
           className={`absolute -z-10 rounded-xl2 bg-teal-50 w-[85%] h-[85%] ${
@@ -347,7 +340,6 @@ function TeamSection() {
     }
   };
 
-  /* Enable / disable arrows depending on scroll position */
   const updateArrows = () => {
     const el = trackRef.current;
     if (!el) return;
@@ -355,7 +347,6 @@ function TeamSection() {
     setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
   };
 
-  /* Slide exactly one card per click */
   const scrollByCard = (direction) => {
     const el = trackRef.current;
     const firstCard = cardRefs.current[0];
@@ -428,9 +419,7 @@ function TeamSection() {
         <span className="mt-4 block h-1 w-16 rounded-full bg-teal-500" />
       </div>
 
-      {/* Carousel: cards always in ONE line, arrows on left & right */}
       <div className="relative">
-        {/* Left arrow */}
         <button
           type="button"
           onClick={() => scrollByCard(-1)}
@@ -456,7 +445,6 @@ function TeamSection() {
           </svg>
         </button>
 
-        {/* Right arrow */}
         <button
           type="button"
           onClick={() => scrollByCard(1)}
@@ -482,7 +470,6 @@ function TeamSection() {
           </svg>
         </button>
 
-        
         <div
           ref={trackRef}
           className="flex flex-nowrap gap-6 lg:gap-8 overflow-x-auto snap-x snap-mandatory py-4 -my-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"

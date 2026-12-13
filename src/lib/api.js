@@ -10,8 +10,8 @@ async function request(path, options = {}) {
   }
 
   const res = await fetch(`${BASE}${path}`, {
-    headers: { "Content-Type": "application/json", ...options.headers },
     ...options,
+    headers: { "Content-Type": "application/json", ...options.headers },
   });
 
   const json = await res.json().catch(() => ({}));
@@ -26,16 +26,19 @@ async function request(path, options = {}) {
   return json.data ?? json;
 }
 
-// ---------- GET: use in server components ----------
+// ---------- GET ----------
 
 export function fetchExpertise() {
   return request("/api/expertise", { cache: "no-store" });
-  // Or cache for 5 minutes: { next: { revalidate: 300 } }
 }
 
-// Add more the same way, with your real routes, for example:
-// export const fetchInsights = () => request("/api/insights", { cache: "no-store" });
-// export const fetchCareers  = () => request("/api/careers",  { cache: "no-store" });
+export function fetchSolutions() {
+  return request("/api/solutions", { cache: "no-store" });
+}
+
+export function fetchLocations() {
+  return request("/api/locations", { cache: "no-store" });
+}
 
 // ---------- POST: use in client components (forms) ----------
 

@@ -5,6 +5,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
+import { postJSON } from "@/lib/api";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -326,16 +327,20 @@ export default function ContactPage() {
 
     setSubmitting(true);
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+      // Map the new form fields to the shape the backend already accepts
+      await postJSON("/api/contacts", {
+        name: values.organizationName,
+        email: values.email,
+        phone: "",
+        company: values.organizationName,
+        country: values.country,
+        service: "",
+        message: [
+          `Organization type: ${values.organizationType}`,
+          `Address: ${values.street}, ${values.city}, ${values.state} ${values.zipCode}, ${values.country}`,
+          `Therapeutic area: ${values.therapeuticArea || "Not selected"}`,
+        ].join("\n"),
       });
-
-      if (!res.ok) {
-        throw new Error("Something went wrong while submitting the form.");
-      }
-
       router.push("/success");
     } catch (err) {
       console.error(err);
@@ -359,7 +364,7 @@ export default function ContactPage() {
         >
           <div
             className="w-full h-full bg-cover bg-center"
-            style={{ backgroundImage: "url('assets/OIP (1).jpg')" }}
+            style={{ backgroundImage: "url('/assets/OIP (1).jpg')" }}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#0B1650]/90 via-[#111C6B]/80 to-[#0B1650]/95" />
         </div>

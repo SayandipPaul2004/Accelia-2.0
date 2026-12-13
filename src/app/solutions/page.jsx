@@ -1,64 +1,58 @@
 // app/solutions/page.jsx
 "use client";
-import { useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
+import { fetchSolutions } from "@/lib/api";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "")
+  .trim()
+  .replace(/\/$/, "");
+
+// Full URLs are used as they are; upload paths are loaded from the backend
+function imageSrc(image) {
+  const path = typeof image === "string" ? image : image?.url;
+  if (!path) return null;
+  if (/^(https?:|data:)/.test(path)) return path;
+  return `${API_BASE}/${path.replace(/^\//, "")}`;
+}
+
 export default function SolutionsPage() {
   const sectionRef = useRef(null);
-
-  const solutions = [
-    {
-      title: "End-to-End Study Execution",
-      slug: "End-to-End Study Execution",
-      description:
-        "Versatile sites for multi-system trials and chronic condition management.",
-      image: "/logos/doc.jpg",
-    },
-    {
-      title: "GCP Compliance Training & Workshops",
-      slug: "GCP Compliance Training & Workshops",
-      description:
-        "Child-focused sites skilled in ethical and efficient pediatric study delivery.",
-      image: "/logos/gcp.webp",
-    },
-    {
-      title: "Clinical Trials Operations & Management",
-      slug: "Clinical Trials Operations & Management",
-      description:
-        "Experienced sites for trials in Alzheimer's, epilepsy, MS, and other CNS disorders.",
-      image: "logos/clinical.webp",
-    },
-    {
-      title: "Skilled Clinical Research Workforce",
-      slug: "Skilled Clinical Research Workforce",
-      description:
-        "Specialized sites equipped for cardiovascular and metabolic trials.",
-      image: "/logos/Skilled.jpg",
-    },
-    {
-      title: "Participant Recruitment & Retention",
-      slug: "Participant Recruitment & Retention",
-      description:
-        "Dedicated sites with experience across solid tumor and hematologic malignancy trials.",
-      image: "/logos/OIP.jpg",
-    },
-    {
-      title: "Ethics Committee Registration & Regulatory Affairs",
-      slug: "Ethics Committee Registration & Regulatory Affairs",
-      description:
-        "Sites focused on reproductive, maternal, and gynecological research.",
-      image: "/logos/regulatory-affairs.jpg",
-    },
-  ];
+  const [solutions, setSolutions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
+    fetchSolutions()
+      .then((data) => {
+        if (!Array.isArray(data)) {
+          throw new Error("API did not return a list");
+        }
+        // Show only active entries, in the order set by the admin
+        setSolutions(
+          data
+            .filter((item) => item.isActive !== false)
+            .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+        );
+      })
+      .catch((err) => {
+        console.error(err);
+        setError("Couldn't load solutions. Please refresh the page.");
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  // Animate only after the cards are on the page
+  useEffect(() => {
+    if (solutions.length === 0) return;
+
     const ctx = gsap.context(() => {
       gsap.from(".solution-card", {
         opacity: 0,
@@ -75,7 +69,7 @@ export default function SolutionsPage() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [solutions]);
 
   return (
     <main className="bg-white">
@@ -110,17 +104,35 @@ export default function SolutionsPage() {
         ref={sectionRef}
         className="max-w-7xl mx-auto px-6 sm:px-10 py-16 sm:py-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
       >
+        {loading && (
+          <p className="col-span-full text-center text-slate-500">
+            Loading solutions...
+          </p>
+        )}
+        {error && (
+          <p className="col-span-full text-center text-red-500">{error}</p>
+        )}
+        {!loading && !error && solutions.length === 0 && (
+          <p className="col-span-full text-center text-slate-500">
+            No solutions added yet.
+          </p>
+        )}
+
         {solutions.map((item) => (
           <div
-            key={item.title}
+            key={item._id || item.title}
             className="solution-card group relative rounded-2xl overflow-hidden h-[420px] cursor-pointer"
           >
-            {/* background image */}
-            <img
-              src={item.image}
-              alt={item.title}
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
-            />
+            {/* background image, or a plain navy card if none is saved */}
+            {imageSrc(item.imageUrl) ? (
+              <img
+                src={imageSrc(item.imageUrl)}
+                alt={item.title}
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
+              />
+            ) : (
+              <div className="absolute inset-0 bg-[#152f8f]" />
+            )}
 
             {/* gradient overlay - darkens on hover for readability */}
             <div className="absolute inset-0 bg-gradient-to-t from-[#0A1730]/95 via-[#0A1730]/40 to-transparent transition-opacity duration-500 group-hover:opacity-90" />
@@ -130,12 +142,12 @@ export default function SolutionsPage() {
               <h3 className="text-2xl sm:text-3xl font-bold text-white mb-3">
                 {item.title}
               </h3>
-              <p className="text-white/80 text-sm sm:text-base leading-relaxed max-w-xs opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100 mb-4">
-                {item.description}
+              <p className="text-white/80 text-sm sm:text-base leading-relaxed max-w-xs line-clamp-4 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-500 delay-100 mb-4">
+                {item.desc}
               </p>
               <Link
-                href={`/solutions/${item.slug}`}
-                className="inline-flex items-center gap-2 text-white text-sm font-semibold border-b-2 border-white/0 group-hover:border-white/80 opacity-0 group-hover:opacity-100 transition-all duration-500 delay-150 pb-1"
+                href={`/solutions/${encodeURIComponent(item.title)}`}
+                className="inline-flex items-center gap-2 text-white text-sm font-semibold border-b-2 border-white/0 group-hover:border-white/80 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-500 delay-150 pb-1"
               >
                 Learn More
                 <svg
